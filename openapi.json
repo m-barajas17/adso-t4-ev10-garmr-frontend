@@ -1,0 +1,288 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GARMR · API simulada",
+    "version": "1.0.0",
+    "description": "API local con hallazgos ficticios y almacenamiento de informes en memoria."
+  },
+  "paths": {
+    "/api/analisis": {
+      "get": {
+        "summary": "Listar análisis",
+        "parameters": [
+          {
+            "name": "escenario",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["vacio", "error"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Analisis"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo simulado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analisis/{id}": {
+      "get": {
+        "summary": "Consultar análisis y hallazgos",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Análisis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analisis"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Análisis inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/informes": {
+      "post": {
+        "summary": "Crear un informe por análisis completado",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuevoInforme"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Informe creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Informe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Análisis inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Informe duplicado o análisis en revisión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/informes/{id}": {
+      "get": {
+        "summary": "Consultar informe",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Informe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Informe"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Informe inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Estado": {
+        "type": "string",
+        "enum": ["completado", "en_revision"]
+      },
+      "Hallazgo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "severidad": {
+            "type": "string",
+            "enum": ["alta", "media", "baja"]
+          },
+          "recomendacion": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "titulo", "severidad", "recomendacion"]
+      },
+      "Analisis": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sitio": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/Estado"
+          },
+          "hallazgos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Hallazgo"
+            }
+          }
+        },
+        "required": ["id", "sitio", "url", "fecha", "estado", "hallazgos"]
+      },
+      "NuevoInforme": {
+        "type": "object",
+        "properties": {
+          "analisis_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 80
+          }
+        },
+        "required": ["analisis_id", "titulo"]
+      },
+      "Informe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "analisis_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 80
+          },
+          "creado_en": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "analisis_id", "titulo", "creado_en"]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": ["error"]
+      }
+    }
+  }
+}
